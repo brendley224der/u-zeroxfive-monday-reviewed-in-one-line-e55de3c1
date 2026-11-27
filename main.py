@@ -24,8 +24,14 @@ OUTPUT_PATH = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
 
 
 def main() -> None:
+    # The sealed gate accepts 1-200 characters of non-blank UTF-8 text; fail
+    # loudly instead of writing an entry the gate would refuse.
+    if not LINE.strip() or not 1 <= len(LINE) <= 200:
+        raise SystemExit("entry line violates the 1-200 character gate")
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(LINE, encoding="utf-8")
+    if OUTPUT_PATH.read_text(encoding="utf-8") != LINE:
+        raise SystemExit("entry.txt does not match the entry line")
 
 
 if __name__ == "__main__":
